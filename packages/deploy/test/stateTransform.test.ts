@@ -418,6 +418,22 @@ test('toNextState deleting a whole workflow', (t) => {
   t.deepEqual(result, existingState);
 });
 
+test('toProjectPayload sends a deleted workflow as { id, delete: true }', (t) => {
+  const existingState = fullExampleState();
+  const spec = fullExampleSpec();
+  const deletedId = existingState.workflows['workflow-one'].id;
+
+  delete spec.workflows['workflow-one'];
+
+  const payload = toProjectPayload(mergeSpecIntoState(existingState, spec));
+
+  t.deepEqual(
+    payload.workflows.find((w) => w.id === deletedId),
+    { id: deletedId, delete: true }
+  );
+  t.is(payload.workflows.length, Object.keys(existingState.workflows).length);
+});
+
 test('toNextState with for kafka trigger', (t) => {
   const state = { workflows: {} };
   const spec = {
