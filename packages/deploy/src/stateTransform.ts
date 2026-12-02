@@ -720,16 +720,21 @@ export function toProjectPayload(state: ProjectState): ProjectPayload {
   // the server expects lists of jobs, triggers, and edges, so we need to
   // convert the keyed objects into lists.
 
-  const workflows: ProjectPayload['workflows'] = Object.values(state.workflows)
-    .filter((workflow) => !workflow.delete)
-    .map((workflow) => {
-      return {
-        ...workflow,
-        jobs: Object.values(workflow.jobs),
-        triggers: Object.values(workflow.triggers),
-        edges: Object.values(workflow.edges),
-      };
-    });
+  // A removed workflow must still be sent, as `{ id, delete: true }`:
+  // Lightning raises if a document omits a workflow the project has.
+  const workflows: ProjectPayload['workflows'] = Object.values(
+    state.workflows
+  ).map((workflow) => {
+    if (workflow.delete) {
+      return { id: workflow.id, delete: true } as any;
+    }
+    return {
+      ...workflow,
+      jobs: Object.values(workflow.jobs),
+      triggers: Object.values(workflow.triggers),
+      edges: Object.values(workflow.edges),
+    };
+  });
 
   const project_credentials: ProjectPayload['project_credentials'] =
     Object.values(state.project_credentials);
