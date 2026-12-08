@@ -1,5 +1,11 @@
 # @openfn/deploy
 
+## 0.15.1
+
+### Patch Changes
+
+- 7f79715: Send workflows removed from the spec as `{ id, delete: true }` instead of dropping them from the payload, which made Lightning fail with a 500
+
 ## 0.15.0
 
 ### Minor Changes
