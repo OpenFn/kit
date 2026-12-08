@@ -1,5 +1,13 @@
 # @openfn/cli
 
+## 1.45.3
+
+### Patch Changes
+
+- Fix an issue when deleting workflows on v1 deploy.
+- Updated dependencies [7f79715]
+  - @openfn/deploy@0.15.1
+
 ## 1.45.2
 
 ### Patch Changes
