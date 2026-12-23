@@ -1,5 +1,11 @@
 # lexicon
 
+## 2.4.8
+
+### Patch Changes
+
+- f093faa: Fix deploying a project removing the keychain credential from every step
+
 ## 2.4.7
 
 ### Patch Changes
