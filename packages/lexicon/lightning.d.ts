@@ -320,7 +320,8 @@ export namespace Provisioner {
     adaptor: string;
     body: string;
     project_credential_id: string | null;
-    keychain_credential_id: string | null;
+    // Absent when unknown: older Lightning versions don't return it
+    keychain_credential_id?: string | null;
     delete?: boolean;
   };
 

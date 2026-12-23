@@ -15,10 +15,11 @@ type Options = {
 };
 
 const defaultJobProps = {
-  // TODO why does the provisioner throw if these keys are not set?
+  // TODO why does the provisioner throw if this key is not set?
   // Ok, 90% of jobs will have a credential, but it's still optional right?
-  keychain_credential_id: null,
   project_credential_id: null,
+  // keychain_credential_id has no default: Lightning reads null as "unbind
+  // the keychain", and older versions never tell us a step has one
 };
 
 export default function (
@@ -226,6 +227,11 @@ export const mapWorkflow = (
         }
 
         Object.assign(node, defaultJobProps, otherOpenFnProps);
+
+        // A step has one credential, and Lightning refuses a job with both
+        if (node.project_credential_id) {
+          node.keychain_credential_id = null;
+        }
       }
 
       wfState.jobs[s.id ?? slugify(s.name)] = node;
