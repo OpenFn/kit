@@ -1,5 +1,13 @@
 # @openfn/integration-tests-cli
 
+## 1.0.41
+
+### Patch Changes
+
+- Updated dependencies [f093faa]
+  - @openfn/project@0.24.1
+  - @openfn/lightning-mock@2.5.11
+
 ## 1.0.40
 
 ### Patch Changes

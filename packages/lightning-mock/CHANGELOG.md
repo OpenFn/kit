@@ -1,5 +1,13 @@
 # @openfn/lightning-mock
 
+## 2.5.11
+
+### Patch Changes
+
+- Updated dependencies [f093faa]
+  - @openfn/project@0.24.1
+  - @openfn/lexicon@2.4.8
+
 ## 2.5.10
 
 ### Patch Changes

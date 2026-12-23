@@ -1,5 +1,13 @@
 # @openfn/project
 
+## 0.24.1
+
+### Patch Changes
+
+- f093faa: Fix deploying a project removing the keychain credential from every step
+- Updated dependencies [f093faa]
+  - @openfn/lexicon@2.4.8
+
 ## 0.24.0
 
 ### Minor Changes
