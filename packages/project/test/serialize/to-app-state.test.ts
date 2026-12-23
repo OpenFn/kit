@@ -127,7 +127,6 @@ test('should set defaults for keys that Lightning needs', (t) => {
             body: '.',
             id: 2,
             project_credential_id: null,
-            keychain_credential_id: null,
           },
         },
         triggers: { webhook: { type: 'webhook', id: 1, enabled: true } },
@@ -277,7 +276,6 @@ test('should handle credentials with existing UUIDs', (t) => {
     format: 'json',
   }) as Provisioner.Project_v1;
   const { step } = state.workflows['wf'].jobs;
-  t.is(step.keychain_credential_id, 'k');
   t.is(step.project_credential_id, '123');
 });
 
@@ -381,7 +379,6 @@ test('should handle credentials without UUIDs (ie new credentials)', (t) => {
     format: 'json',
   }) as Provisioner.Project_v1;
   const { step } = state.workflows['wf'].jobs;
-  t.is(step.keychain_credential_id, 'k');
 
   // Should look like a UUID
   t.is(typeof step.project_credential_id, 'string');
@@ -1014,4 +1011,111 @@ workflows:
         condition_type: always
 `
   );
+});
+
+// A step has one credential: a project credential or a keychain.
+// See https://github.com/OpenFn/kit/issues/1615
+const projectWithStep = (step: any, credentials: any[] = []) =>
+  new Project({
+    id: 'my-project',
+    credentials,
+    workflows: [
+      {
+        id: 'wf',
+        name: 'wf',
+        steps: [
+          { id: 'trigger', type: 'webhook', next: { step: {} } },
+          { id: 'step', expression: '.', ...step },
+        ],
+      },
+    ],
+  } as any);
+
+const serializeStep = (step: any, credentials: any[] = []) => {
+  const state = toAppState(projectWithStep(step, credentials), {
+    format: 'json',
+  }) as Provisioner.Project_v1;
+  return state.workflows['wf'].jobs.step as Record<string, unknown>;
+};
+
+test('should not send a keychain for a step when none is known', (t) => {
+  // Sending null would unbind a keychain that Lightning never told us about
+  const step = serializeStep({ openfn: { uuid: 'a' } });
+
+  t.false('keychain_credential_id' in step);
+  t.is(step.project_credential_id, null);
+});
+
+test('should send the keychain Lightning told us about', (t) => {
+  const step = serializeStep({
+    openfn: { uuid: 'a', keychain_credential_id: 'k' },
+  });
+
+  t.is(step.keychain_credential_id, 'k');
+  t.is(step.project_credential_id, null);
+});
+
+test('should send a null keychain if Lightning told us there is none', (t) => {
+  const step = serializeStep({
+    openfn: { uuid: 'a', keychain_credential_id: null },
+  });
+
+  t.true('keychain_credential_id' in step);
+  t.is(step.keychain_credential_id, null);
+});
+
+test('should clear the keychain when a step is given a project credential', (t) => {
+  const credentials = [
+    { uuid: '123', name: 'cred', owner: 'admin@openfn.org' },
+  ];
+
+  // the keychain is known
+  const known = serializeStep(
+    {
+      configuration: 'admin@openfn.org|cred',
+      openfn: { uuid: 'a', keychain_credential_id: 'k' },
+    },
+    credentials
+  );
+  t.is(known.project_credential_id, '123');
+  t.is(known.keychain_credential_id, null);
+
+  // the keychain is not known: Lightning refuses a step with both set, so
+  // null is the only thing we can send with a project credential
+  const unknown = serializeStep(
+    { configuration: 'admin@openfn.org|cred', openfn: { uuid: 'a' } },
+    credentials
+  );
+  t.is(unknown.project_credential_id, '123');
+  t.is(unknown.keychain_credential_id, null);
+});
+
+test('a project pulled without keychain info does not send a keychain back', async (t) => {
+  // This is what Lightning returns for a job today: no keychain key at all
+  const pulled = cloneDeep(state) as any;
+  delete pulled.workflows.wf1.jobs['transform-data'].keychain_credential_id;
+  pulled.workflows.wf1.jobs['transform-data'].project_credential_id = null;
+
+  const project = await Project.from('state', pulled, {
+    endpoint: 'http://localhost:4000',
+  });
+  const result = toAppState(project, { format: 'json' }) as any;
+  const job = result.workflows['wf1'].jobs['transform-data'];
+
+  t.false('keychain_credential_id' in job);
+});
+
+test('a keychain pulled from Lightning is sent back unchanged', async (t) => {
+  const pulled = cloneDeep(state) as any;
+  pulled.workflows.wf1.jobs['transform-data'].keychain_credential_id = 'k';
+  pulled.workflows.wf1.jobs['transform-data'].project_credential_id = null;
+
+  const project = await Project.from('state', pulled, {
+    endpoint: 'http://localhost:4000',
+  });
+  const result = toAppState(project, { format: 'json' }) as any;
+  const job = result.workflows['wf1'].jobs['transform-data'];
+
+  t.is(job.keychain_credential_id, 'k');
+  t.is(job.project_credential_id, null);
 });
