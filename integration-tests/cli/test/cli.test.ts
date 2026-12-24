@@ -11,6 +11,15 @@ test.serial('openfn version', async (t) => {
   t.regex(stdout, /compiler/);
 });
 
+test.serial('openfn -v', async (t) => {
+  const { stdout, err } = await run(t.title);
+  const { stdout: expected } = await run('openfn --version');
+
+  t.falsy(err);
+  t.regex(stdout, /^\d+\.\d+\.\d+/);
+  t.is(stdout, expected);
+});
+
 test.serial('openfn test', async (t) => {
   const { stdout } = await run(t.title);
   t.regex(stdout, /Versions:/);

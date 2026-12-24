@@ -56,5 +56,6 @@ export const cmd = y
       argv.command = 'version';
     },
   })
+  .alias('v', 'version')
   .wrap(y.terminalWidth())
   .help() as yargs.Argv<Opts>;
