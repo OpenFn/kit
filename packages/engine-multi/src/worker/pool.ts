@@ -275,8 +275,11 @@ function createPool(script: string, options: PoolOptions = {}, logger: Logger) {
           // Kill the worker, just in case it's still processing away
           killWorker(worker);
 
-          // Restore a placeholder in the pool
-          pool.splice(0, 0, false);
+          // Stop any late message from resolving or finishing this task again
+          didTimeout = true;
+
+          // Restore a placeholder in the pool and pick up any queued task
+          finish(false);
 
           reject(new TimeoutError(opts.timeout!));
         };
