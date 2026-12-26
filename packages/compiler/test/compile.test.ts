@@ -300,3 +300,9 @@ test('only run transformers that are passed in', (t) => {
   t.false(result.includes('fn(state'));
   t.false(result.includes('export default []'));
 });
+
+test('compile numeric separators in job code', (t) => {
+  const source = 'const balance = 1_000_000;';
+  const { code } = compile(source);
+  t.true(code.includes(source));
+});

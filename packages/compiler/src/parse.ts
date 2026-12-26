@@ -39,13 +39,29 @@ export default function parse(
     tolerant: true,
     range: true,
     parser: {
-      parse: (source: string) =>
-        acorn.parse(source, {
+      parse: (source: string) => {
+        const tokens: acorn.Token[] = [];
+        const ast = acorn.parse(source, {
           sourceType: 'module',
           ecmaVersion: 'latest',
           allowHashBang: true,
           locations: true,
-        }),
+          onToken: source.includes('_') ? tokens : undefined,
+        });
+
+        // Recast falls back to Esprima, which cannot tokenize numeric separators.
+        // Keep its usual token format for sources that do not use separators.
+        const hasSeparators = tokens.some(
+          (token) =>
+            token.type === acorn.tokTypes.num &&
+            source.slice(token.start, token.end).includes('_')
+        );
+        if (hasSeparators) {
+          tokens.pop(); // Acorn includes an end-of-file token.
+          return Object.assign(ast, { tokens });
+        }
+        return ast;
+      },
     },
   });
 

@@ -1,5 +1,5 @@
 import recast from 'recast';
-import * as acorn from 'acorn';
+import parse from './parse';
 import { namedTypes as n } from 'ast-types';
 
 function getExports(content?: string) {
@@ -7,17 +7,7 @@ function getExports(content?: string) {
     return [];
   }
 
-  const ast = recast.parse(content, {
-    parser: {
-      parse: (source: string) =>
-        acorn.parse(source, {
-          sourceType: 'module',
-          ecmaVersion: 'latest',
-          allowHashBang: true,
-          locations: true,
-        }),
-    },
-  });
+  const ast = parse(content);
   const exportIdentifiers: string[] = [];
 
   recast.types.visit(ast, {

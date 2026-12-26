@@ -69,3 +69,7 @@ test('export default should be ignored', (t) => {
   const res = getExports(source);
   t.deepEqual(res, ['util']);
 });
+
+test('exported variable with numeric separators', (t) => {
+  t.deepEqual(getExports('export const mask = 0xff_ff;'), ['mask']);
+});
